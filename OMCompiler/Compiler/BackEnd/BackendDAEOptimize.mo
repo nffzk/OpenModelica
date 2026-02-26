@@ -2889,7 +2889,7 @@ algorithm
     // failure
     case _
       equation
-        str = "- BackendDAEOptimize.makeEquationToResidualExp failed to transform equation: " + BackendDump.equationString(eq) + " to residual form!";
+        str = "- BackendDAEOptimize.makeEquationToResidualExp函数转换方程失败！待转换方程为：" + BackendDump.equationString(eq) + " 无法将其转换为残差形式！";
         Error.addMessage(Error.INTERNAL_ERROR, {str});
       then fail();
   end matchcontinue;

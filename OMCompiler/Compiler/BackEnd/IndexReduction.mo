@@ -443,7 +443,7 @@ algorithm
       if Flags.isSet(Flags.BLT_DUMP) then
         BackendDump.printBackendDAE(BackendDAE.DAE({syst}, inShared));
       end if;
-      Error.addMessage(Error.INTERNAL_ERROR, {"IndexReduction.pantelidesIndexReduction failed! Found empty set of continuous equations. Use -d=bltdump to get more information."});
+      Error.addMessage(Error.INTERNAL_ERROR, {"IndexReduction.pantelidesIndexReduction执行失败！发现连续方程的集合为空 使用 -d=bltdump 获取更多信息."});
     then fail();
 
     case (false, _::_, (_, _, _, mapIncRowEqn, _)) equation
@@ -466,7 +466,7 @@ algorithm
       if Flags.isSet(Flags.BLT_DUMP) then
         BackendDump.printBackendDAE(BackendDAE.DAE({syst}, inShared));
       end if;
-      Error.addMessage(Error.INTERNAL_ERROR, {"IndexReduction.pantelidesIndexReduction failed! System is structurally singular and cannot be handled because the number of unassigned equations is larger than the number of states. Use -d=bltdump to get more information."});
+      Error.addMessage(Error.INTERNAL_ERROR, {"IndexReduction.pantelidesIndexReduction执行失败！系统存在结构奇异问题，且因未分配方程数大于状态变量数，无法处理该问题。使用 -d=bltdump 获取更多信息。"});
     then fail();
   end match;
 end singularSystemError;

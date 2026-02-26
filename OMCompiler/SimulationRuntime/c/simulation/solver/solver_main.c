@@ -193,7 +193,7 @@ int solver_main_step(DATA* data, threadData_t *threadData, SOLVER_INFO* solverIn
       data->simulationInfo->solverSteps = solverInfo->solverStats.nStepsTaken + solverInfo->solverStatsTmp.nStepsTaken;
     return retVal;
   default:
-    throwStreamPrint(threadData, "Unhandled case in solver_main_step.");
+    throwStreamPrint(threadData, "solver_main_step中存在未处理的情况。");
   }
   TRACE_POP
   return 1;
@@ -259,7 +259,7 @@ int initializeSolverData(DATA* data, threadData_t *threadData, SOLVER_INFO* solv
   case S_GBODE:
   {
     if (gbode_allocateData(data, threadData, solverInfo) != 0) {
-      throwStreamPrint(threadData, "Failed to allocate memory for generic multigrid solver.");
+      throwStreamPrint(threadData, "为通用多重网格求解器分配内存失败。");
     }
     break;
   }
@@ -314,7 +314,7 @@ int initializeSolverData(DATA* data, threadData_t *threadData, SOLVER_INFO* solv
 #ifdef OMC_HAVE_IPOPT
   case S_OPTIMIZATION:
   {
-    infoStreamPrint(OMC_LOG_SOLVER, 0, "Initializing optimizer");
+    infoStreamPrint(OMC_LOG_SOLVER, 0, "正在初始化优化器");
     /* solverInfo->solverData = malloc(sizeof(OptData)); */
     break;
   }
@@ -351,7 +351,7 @@ int initializeSolverData(DATA* data, threadData_t *threadData, SOLVER_INFO* solv
   {
     IDA_SOLVER* idaData = NULL;
     /* Allocate ida working data */
-    infoStreamPrint(OMC_LOG_SOLVER, 0, "Initializing IDA DAE Solver");
+    infoStreamPrint(OMC_LOG_SOLVER, 0, "正在初始化IDA DAE求解器");
     idaData = (IDA_SOLVER*) malloc(sizeof(IDA_SOLVER));
     retValue = ida_solver_initial(data, threadData, solverInfo, idaData);
     solverInfo->solverData = idaData;
@@ -360,7 +360,7 @@ int initializeSolverData(DATA* data, threadData_t *threadData, SOLVER_INFO* solv
   case S_CVODE:
   {
     CVODE_SOLVER* cvodeData = NULL;
-    infoStreamPrint(OMC_LOG_SOLVER, 0, "Initializing CVODE ODE Solver");
+    infoStreamPrint(OMC_LOG_SOLVER, 0, "正在初始化CVODE ODE求解器");
     cvodeData = (CVODE_SOLVER*) calloc(1, sizeof(CVODE_SOLVER));
     assertStreamPrint(threadData, cvodeData != NULL, "Out of memory");
     retValue = cvode_solver_initial(data, threadData, solverInfo, cvodeData, 0 /* not FMI */);
@@ -444,7 +444,7 @@ int freeSolverData(DATA* data, SOLVER_INFO* solverInfo)
     break;
 #endif
   default:
-    throwStreamPrint(NULL, "Unknown solver %u encountered. Possibly leaking memory!", solverInfo->solverMethod);
+    throwStreamPrint(NULL, "遇到未知的求解器 %u。可能存在内存泄漏！", solverInfo->solverMethod);
   }
 
   return retValue;
@@ -495,14 +495,14 @@ int initializeModel(DATA* data, threadData_t *threadData, const char* init_initM
 #endif
     if(initialization(data, threadData, init_initMethod, init_file, init_time))
     {
-      warningStreamPrint(OMC_LOG_STDOUT, 0, "Error in initialization. Storing results and exiting.\nUse -lv=LOG_INIT -w for more information.");
+      warningStreamPrint(OMC_LOG_STDOUT, 0, "初始化出错。正在保存结果并退出。\n使用 -lv=LOG_INIT -w 获取更多信息。");
       simInfo->stopTime = simInfo->startTime;
       retValue = -1;
     }
     if (!retValue)
     {
       if (data->simulationInfo->homotopySteps == 0) {
-        infoStreamPrint(OMC_LOG_SUCCESS, 0, "The initialization finished successfully without homotopy method.");
+        infoStreamPrint(OMC_LOG_SUCCESS, 0, "初始化成功，未使用homotopy方法。");
       }
       else {
         usedLocal = data->callback->useHomotopy == 0 || data->callback->useHomotopy == 3;
@@ -518,13 +518,13 @@ int initializeModel(DATA* data, threadData_t *threadData, const char* init_initM
     if (!success)
     {
       retValue =  -1;
-      infoStreamPrint(OMC_LOG_ASSERT, 0, "simulation terminated by an assertion at initialization");
+      infoStreamPrint(OMC_LOG_ASSERT, 0, "初始化期间断言导致仿真终止");
     }
   }
 
   /* adrpo: write the parameter data in the file once again after bound parameters and initialization! */
   sim_result.writeParameterData(&sim_result,data,threadData);
-  infoStreamPrint(OMC_LOG_SOLVER, 0, "Wrote parameters to the file after initialization (for output formats that support this)");
+  infoStreamPrint(OMC_LOG_SOLVER, 0, "初始化后将参数写入文件（对于支持此功能的输出格式）");
 
   /* Initialization complete */
   if (measure_time_flag) {
@@ -556,7 +556,7 @@ int finishSimulation(DATA* data, threadData_t *threadData, SOLVER_INFO* solverIn
 
   /* Last step with terminal()=true */
   if (solverInfo->currentTime >= simInfo->stopTime && solverInfo->solverMethod != S_OPTIMIZATION) {
-    infoStreamPrint(OMC_LOG_EVENTS_V, 0, "terminal event at stop time %g", solverInfo->currentTime);
+    infoStreamPrint(OMC_LOG_EVENTS_V, 0, "终止事件在停止时间 %g", solverInfo->currentTime);
     data->simulationInfo->terminal = 1;
     updateDiscreteSystem(data, threadData);
 
@@ -586,20 +586,20 @@ int finishSimulation(DATA* data, threadData_t *threadData, SOLVER_INFO* solverIn
   {
     rt_accumulate(SIM_TIMER_TOTAL);
 
-    infoStreamPrint(OMC_LOG_STATS, 1, "### STATISTICS ###");
+    infoStreamPrint(OMC_LOG_STATS, 1, "### 统计 ###");
 
     total100 = rt_accumulated(SIM_TIMER_TOTAL)/100.0;
 
-    infoStreamPrint(OMC_LOG_STATS, 1, "timer");
-    infoStreamPrint(OMC_LOG_STATS, 0, "%12gs          reading init.xml", rt_accumulated(SIM_TIMER_INIT_XML));
-    infoStreamPrint(OMC_LOG_STATS, 0, "%12gs          reading info.xml", rt_accumulated(SIM_TIMER_INFO_XML));
-    infoStreamPrint(OMC_LOG_STATS, 0, "%12gs [%5.1f%%] pre-initialization", rt_accumulated(SIM_TIMER_PREINIT), rt_accumulated(SIM_TIMER_PREINIT)/total100);
-    infoStreamPrint(OMC_LOG_STATS, 0, "%12gs [%5.1f%%] initialization", rt_accumulated(SIM_TIMER_INIT), rt_accumulated(SIM_TIMER_INIT)/total100);
-    infoStreamPrint(OMC_LOG_STATS, 0, "%12gs [%5.1f%%] steps", rt_accumulated(SIM_TIMER_STEP), rt_accumulated(SIM_TIMER_STEP)/total100);
-    infoStreamPrint(OMC_LOG_STATS, 0, "%12gs [%5.1f%%] solver (excl. callbacks)", rt_accumulated(SIM_TIMER_SOLVER), rt_accumulated(SIM_TIMER_SOLVER)/total100);
-    infoStreamPrint(OMC_LOG_STATS, 0, "%12gs [%5.1f%%] creating output-file", rt_accumulated(SIM_TIMER_OUTPUT), rt_accumulated(SIM_TIMER_OUTPUT)/total100);
-    infoStreamPrint(OMC_LOG_STATS, 0, "%12gs [%5.1f%%] event-handling", rt_accumulated(SIM_TIMER_EVENT), rt_accumulated(SIM_TIMER_EVENT)/total100);
-    infoStreamPrint(OMC_LOG_STATS, 0, "%12gs [%5.1f%%] overhead", rt_accumulated(SIM_TIMER_OVERHEAD), rt_accumulated(SIM_TIMER_OVERHEAD)/total100);
+    infoStreamPrint(OMC_LOG_STATS, 1, "计时器");
+    infoStreamPrint(OMC_LOG_STATS, 0, "%12gs          读取 init.xml", rt_accumulated(SIM_TIMER_INIT_XML));
+    infoStreamPrint(OMC_LOG_STATS, 0, "%12gs          读取 info.xml", rt_accumulated(SIM_TIMER_INFO_XML));
+    infoStreamPrint(OMC_LOG_STATS, 0, "%12gs [%5.1f%%] 预初始化", rt_accumulated(SIM_TIMER_PREINIT), rt_accumulated(SIM_TIMER_PREINIT)/total100);
+    infoStreamPrint(OMC_LOG_STATS, 0, "%12gs [%5.1f%%] 初始化", rt_accumulated(SIM_TIMER_INIT), rt_accumulated(SIM_TIMER_INIT)/total100);
+    infoStreamPrint(OMC_LOG_STATS, 0, "%12gs [%5.1f%%] 步骤", rt_accumulated(SIM_TIMER_STEP), rt_accumulated(SIM_TIMER_STEP)/total100);
+    infoStreamPrint(OMC_LOG_STATS, 0, "%12gs [%5.1f%%] 求解器 (不包括回调)", rt_accumulated(SIM_TIMER_SOLVER), rt_accumulated(SIM_TIMER_SOLVER)/total100);
+    infoStreamPrint(OMC_LOG_STATS, 0, "%12gs [%5.1f%%] 创建输出文件", rt_accumulated(SIM_TIMER_OUTPUT), rt_accumulated(SIM_TIMER_OUTPUT)/total100);
+    infoStreamPrint(OMC_LOG_STATS, 0, "%12gs [%5.1f%%] 事件处理", rt_accumulated(SIM_TIMER_EVENT), rt_accumulated(SIM_TIMER_EVENT)/total100);
+    infoStreamPrint(OMC_LOG_STATS, 0, "%12gs [%5.1f%%] 开销", rt_accumulated(SIM_TIMER_OVERHEAD), rt_accumulated(SIM_TIMER_OVERHEAD)/total100);
 
     t = rt_accumulated(SIM_TIMER_TOTAL)-rt_accumulated(SIM_TIMER_OVERHEAD)-rt_accumulated(SIM_TIMER_EVENT)-rt_accumulated(SIM_TIMER_OUTPUT)-rt_accumulated(SIM_TIMER_STEP)-rt_accumulated(SIM_TIMER_INIT)-rt_accumulated(SIM_TIMER_PREINIT)-rt_accumulated(SIM_TIMER_SOLVER);
     infoStreamPrint(OMC_LOG_STATS, 0, "%12gs [%5.1f%%] %s", t, t/total100, S_OPTIMIZATION == solverInfo->solverMethod ? "optimization" : "simulation");
@@ -607,9 +607,9 @@ int finishSimulation(DATA* data, threadData_t *threadData, SOLVER_INFO* solverIn
     infoStreamPrint(OMC_LOG_STATS, 0, "%12gs [100.0%%] total", rt_accumulated(SIM_TIMER_TOTAL));
     messageClose(OMC_LOG_STATS);
 
-    infoStreamPrint(OMC_LOG_STATS, 1, "events");
-    infoStreamPrint(OMC_LOG_STATS, 0, "%5ld state events", solverInfo->stateEvents);
-    infoStreamPrint(OMC_LOG_STATS, 0, "%5ld time events", solverInfo->sampleEvents);
+    infoStreamPrint(OMC_LOG_STATS, 1, "事件");
+    infoStreamPrint(OMC_LOG_STATS, 0, "%5ld 状态事件", solverInfo->stateEvents);
+    infoStreamPrint(OMC_LOG_STATS, 0, "%5ld 时间事件", solverInfo->sampleEvents);
     messageClose(OMC_LOG_STATS);
 
     if(S_OPTIMIZATION == solverInfo->solverMethod || /* skip solver statistics for optimization */
@@ -621,45 +621,45 @@ int finishSimulation(DATA* data, threadData_t *threadData, SOLVER_INFO* solverIn
       /* save stats before print */
       addSolverStats(&(solverInfo->solverStats), &(solverInfo->solverStatsTmp));
 
-      infoStreamPrint(OMC_LOG_STATS, 1, "solver: %s", SOLVER_METHOD_NAME[solverInfo->solverMethod]);
-      infoStreamPrint(OMC_LOG_STATS, 0, "%5d steps taken", solverInfo->solverStats.nStepsTaken);
-      infoStreamPrint(OMC_LOG_STATS, 0, "%5d calls of functionODE", solverInfo->solverStats.nCallsODE);
-      infoStreamPrint(OMC_LOG_STATS, 0, "%5d evaluations of jacobian", solverInfo->solverStats.nCallsJacobian);
-      infoStreamPrint(OMC_LOG_STATS, 0, "%5d error test failures", solverInfo->solverStats.nErrorTestFailures);
-      infoStreamPrint(OMC_LOG_STATS, 0, "%5d convergence test failures", solverInfo->solverStats.nConvergenveTestFailures);
-      infoStreamPrint(OMC_LOG_STATS, 0, "%gs time of jacobian evaluation", rt_accumulated(SIM_TIMER_JACOBIAN));
+      infoStreamPrint(OMC_LOG_STATS, 1, "求解器: %s", SOLVER_METHOD_NAME[solverInfo->solverMethod]);
+      infoStreamPrint(OMC_LOG_STATS, 0, "%5d 步骤已完成", solverInfo->solverStats.nStepsTaken);
+      infoStreamPrint(OMC_LOG_STATS, 0, "%5d 调用 functionODE", solverInfo->solverStats.nCallsODE);
+      infoStreamPrint(OMC_LOG_STATS, 0, "%5d 雅可比矩阵评估", solverInfo->solverStats.nCallsJacobian);
+      infoStreamPrint(OMC_LOG_STATS, 0, "%5d 错误测试失败", solverInfo->solverStats.nErrorTestFailures);
+      infoStreamPrint(OMC_LOG_STATS, 0, "%5d 收敛测试失败", solverInfo->solverStats.nConvergenveTestFailures);
+      infoStreamPrint(OMC_LOG_STATS, 0, "%gs 雅可比矩阵评估时间", rt_accumulated(SIM_TIMER_JACOBIAN));
 #ifdef USE_PARJAC
-      infoStreamPrint(OMC_LOG_STATS, 0, "%i OpenMP-threads used for jacobian evaluation", omc_get_max_threads());
+      infoStreamPrint(OMC_LOG_STATS, 0, "%i 用于雅可比矩阵评估的 OpenMP 线程数", omc_get_max_threads());
       int chunk_size;
       omp_sched_t kind;
       omp_get_schedule(&kind, &chunk_size);
-      infoStreamPrint(OMC_LOG_STATS, 0, "Schedule: %i Chunk Size: %i", kind, chunk_size);
+      infoStreamPrint(OMC_LOG_STATS, 0, "调度: %i 块大小: %i", kind, chunk_size);
 #endif
 
       messageClose(OMC_LOG_STATS);
     }
 
-    infoStreamPrint(OMC_LOG_STATS_V, 1, "function calls");
+    infoStreamPrint(OMC_LOG_STATS_V, 1, "函数调用");
     if (compiledInDAEMode)
     {
-      infoStreamPrint(OMC_LOG_STATS_V, 1, "%5u calls of functionDAE", rt_ncall(SIM_TIMER_DAE));
+      infoStreamPrint(OMC_LOG_STATS_V, 1, "%5u 调用 functionDAE", rt_ncall(SIM_TIMER_DAE));
       infoStreamPrint(OMC_LOG_STATS_V, 0, "%12gs [%5.1f%%]", rt_accumulated(SIM_TIMER_DAE), rt_accumulated(SIM_TIMER_DAE)/total100);
       messageClose(OMC_LOG_STATS_V);
     }
     if (data->simulationInfo->callStatistics.functionODE) {
-      infoStreamPrint(OMC_LOG_STATS_V, 1, "%5ld calls of functionODE", data->simulationInfo->callStatistics.functionODE);
+      infoStreamPrint(OMC_LOG_STATS_V, 1, "%5ld 调用 functionODE", data->simulationInfo->callStatistics.functionODE);
       infoStreamPrint(OMC_LOG_STATS_V, 0, "%12gs [%5.1f%%]", rt_accumulated(SIM_TIMER_FUNCTION_ODE), rt_accumulated(SIM_TIMER_FUNCTION_ODE)/total100);
       messageClose(OMC_LOG_STATS_V);
     }
 
     if (rt_ncall(SIM_TIMER_RESIDUALS)) {
-      infoStreamPrint(OMC_LOG_STATS_V, 1, "%5d calls of functionODE_residual", rt_ncall(SIM_TIMER_RESIDUALS));
+      infoStreamPrint(OMC_LOG_STATS_V, 1, "%5d 调用 functionODE_residual", rt_ncall(SIM_TIMER_RESIDUALS));
       infoStreamPrint(OMC_LOG_STATS_V, 0, "%12gs [%5.1f%%]", rt_accumulated(SIM_TIMER_RESIDUALS), rt_accumulated(SIM_TIMER_RESIDUALS)/total100);
       messageClose(OMC_LOG_STATS_V);
     }
 
     if (data->simulationInfo->callStatistics.functionAlgebraics) {
-      infoStreamPrint(OMC_LOG_STATS_V, 1, "%5ld calls of functionAlgebraics", data->simulationInfo->callStatistics.functionAlgebraics);
+      infoStreamPrint(OMC_LOG_STATS_V, 1, "%5ld 调用 functionAlgebraics", data->simulationInfo->callStatistics.functionAlgebraics);
       infoStreamPrint(OMC_LOG_STATS_V, 0, "%12gs [%5.1f%%]", rt_accumulated(SIM_TIMER_ALGEBRAICS), rt_accumulated(SIM_TIMER_ALGEBRAICS)/total100);
       messageClose(OMC_LOG_STATS_V);
     }
@@ -668,21 +668,21 @@ int finishSimulation(DATA* data, threadData_t *threadData, SOLVER_INFO* solverIn
     infoStreamPrint(OMC_LOG_STATS_V, 0, "%12gs [%5.1f%%]", rt_accumulated(SIM_TIMER_JACOBIAN), rt_accumulated(SIM_TIMER_JACOBIAN)/total100);
     messageClose(OMC_LOG_STATS_V);
 
-    infoStreamPrint(OMC_LOG_STATS_V, 0, "%5ld calls of updateDiscreteSystem", data->simulationInfo->callStatistics.updateDiscreteSystem);
-    infoStreamPrint(OMC_LOG_STATS_V, 0, "%5ld calls of functionZeroCrossingsEquations", data->simulationInfo->callStatistics.functionZeroCrossingsEquations);
+    infoStreamPrint(OMC_LOG_STATS_V, 0, "%5ld 调用 updateDiscreteSystem", data->simulationInfo->callStatistics.updateDiscreteSystem);
+    infoStreamPrint(OMC_LOG_STATS_V, 0, "%5ld 调用 functionZeroCrossingsEquations", data->simulationInfo->callStatistics.functionZeroCrossingsEquations);
 
-    infoStreamPrint(OMC_LOG_STATS_V, 1, "%5ld calls of functionZeroCrossings", data->simulationInfo->callStatistics.functionZeroCrossings);
+    infoStreamPrint(OMC_LOG_STATS_V, 1, "%5ld 调用 functionZeroCrossings", data->simulationInfo->callStatistics.functionZeroCrossings);
     infoStreamPrint(OMC_LOG_STATS_V, 0, "%12gs [%5.1f%%]", rt_accumulated(SIM_TIMER_ZC), rt_accumulated(SIM_TIMER_ZC)/total100);
     messageClose(OMC_LOG_STATS_V);
 
     messageClose(OMC_LOG_STATS_V);
 
-    infoStreamPrint(OMC_LOG_STATS_V, 1, "linear systems");
+    infoStreamPrint(OMC_LOG_STATS_V, 1, "线性系统");
     for(ui=0; ui<data->modelData->nLinearSystems; ui++)
       printLinearSystemSolvingStatistics(data, ui, OMC_LOG_STATS_V);
     messageClose(OMC_LOG_STATS_V);
 
-    infoStreamPrint(OMC_LOG_STATS_V, 1, "non-linear systems");
+    infoStreamPrint(OMC_LOG_STATS_V, 1, "非线性系统");
     for(ui=0; ui<data->modelData->nNonLinearSystems; ui++)
       printNonLinearSystemSolvingStatistics(&data->simulationInfo->nonlinearSystemData[ui], OMC_LOG_STATS_V);
     messageClose(OMC_LOG_STATS_V);
@@ -751,7 +751,7 @@ int solver_main(DATA* data, threadData_t *threadData, const char* init_initMetho
    * allow stepSize to be zero if startTime == stopTime.
    */
   if ((simInfo->stepSize < simInfo->minStepSize) && (simInfo->stopTime > simInfo->startTime)){
-    warningStreamPrint(OMC_LOG_STDOUT, 0, "The step-size %g is too small. Adjust the step-size to %g.", simInfo->stepSize, simInfo->minStepSize);
+    warningStreamPrint(OMC_LOG_STDOUT, 0, "步长%g过小。将步长调整为%g。", simInfo->stepSize, simInfo->minStepSize);
     simInfo->stepSize = simInfo->minStepSize;
     simInfo->numSteps = round((simInfo->stopTime - simInfo->startTime)/simInfo->stepSize);
   }
@@ -802,7 +802,7 @@ int solver_main(DATA* data, threadData_t *threadData, const char* init_initMetho
   data->embeddedServerState = embedded_server_init(data, data->localData[0]->timeValue, solverInfo.currentStepSize, argv_0, omc_real_time_sync_update, port);
   /* If an embedded server is specified */
   if (dllHandle != NULL) {
-    infoStreamPrint(OMC_LOG_STDOUT, 0, "The embedded server is initialized.");
+    infoStreamPrint(OMC_LOG_STDOUT, 0, "嵌入式服务器已初始化。");
   }
   wait_for_step(data->embeddedServerState);
 #endif
@@ -818,7 +818,7 @@ int solver_main(DATA* data, threadData_t *threadData, const char* init_initMetho
         sim_result.emit(&sim_result, data, threadData);
       }
 
-      infoStreamPrint(OMC_LOG_SOLVER, 0, "The model has no time changing variables, no integration will be performed.");
+      infoStreamPrint(OMC_LOG_SOLVER, 0, "模型没有时间变化的变量，不会执行积分。");
       solverInfo.currentTime = simInfo->stopTime;
       data->localData[0]->timeValue = simInfo->stopTime;
       overwriteOldSimulationData(data);
@@ -830,7 +830,7 @@ int solver_main(DATA* data, threadData_t *threadData, const char* init_initMetho
       /* overwrite the whole ring-buffer with initialized values */
       overwriteOldSimulationData(data);
 
-      infoStreamPrint(OMC_LOG_SOLVER, 0, "Start numerical integration (startTime: %g, stopTime: %g)", simInfo->startTime, simInfo->stopTime);
+      infoStreamPrint(OMC_LOG_SOLVER, 0, "开始数值积分（起始时间：%g，终止时间：%g）", simInfo->startTime, simInfo->stopTime);
       retVal = data->callback->performQSSSimulation(data, threadData, &solverInfo);
       omc_alloc_interface.collect_a_little();
 
@@ -851,7 +851,7 @@ int solver_main(DATA* data, threadData_t *threadData, const char* init_initMetho
       /* store all values for non-dassl event search */
       storeOldValues(data);
 
-      infoStreamPrint(OMC_LOG_SOLVER, 0, "Start numerical solver from %g to %g", simInfo->startTime, simInfo->stopTime);
+      infoStreamPrint(OMC_LOG_SOLVER, 0, "开始数值求解器，从 %g 到 %g", simInfo->startTime, simInfo->stopTime);
       retVal = data->callback->performSimulation(data, threadData, &solverInfo);
       omc_alloc_interface.collect_a_little();
       /* terminate the simulation */
@@ -864,7 +864,7 @@ int solver_main(DATA* data, threadData_t *threadData, const char* init_initMetho
   if (data->real_time_sync.enabled) {
     int tMaxLate=0;
     const char *unit = prettyPrintNanoSec(data->real_time_sync.maxLate, &tMaxLate);
-    infoStreamPrint(OMC_LOG_RT, 0, "Maximum real-time latency was (positive=missed dealine, negative is slack): %d %s", tMaxLate, unit);
+    infoStreamPrint(OMC_LOG_RT, 0, "最大实时延迟（正值=错过截止时间，负值为松弛）：%d %s", tMaxLate, unit);
   }
 #if !defined(OMC_MINIMAL_RUNTIME)
   embedded_server_deinit(data->embeddedServerState);
@@ -885,7 +885,7 @@ int solver_main(DATA* data, threadData_t *threadData, const char* init_initMetho
   }
 
   if (!retVal)
-    infoStreamPrint(OMC_LOG_SUCCESS, 0, "The simulation finished successfully.");
+    infoStreamPrint(OMC_LOG_SUCCESS, 0, "仿真成功完成。");
 
   TRACE_POP
   return retVal;
@@ -1092,8 +1092,8 @@ static int sym_solver_step(DATA* data, threadData_t *threadData, SOLVER_INFO* so
   else
   /* in case desired step size is too small */
   {
-    infoStreamPrint(OMC_LOG_SOLVER, 0, "Desired step to small try next one");
-    infoStreamPrint(OMC_LOG_SOLVER, 0, "Interpolate linear");
+    infoStreamPrint(OMC_LOG_SOLVER, 0, "期望步长过小，尝试下一个");
+    infoStreamPrint(OMC_LOG_SOLVER, 0, " 线性插值");
 
     /* explicit euler step*/
     for(i = 0; i < nStates; i++)
