@@ -63,7 +63,7 @@ template fmiModelDescriptionAttributes(SimCode simCode, String guid)
       let description = ''
       let author = ''
       let version= ''
-      let generationTool= 'OpenModelica Compiler <%getVersionNr()%>'
+      let generationTool= 'Modelica Compiler <%getVersionNr()%>'
       let generationDateAndTime = CodegenFMUCommon.xsdateTime(getCurrentDateTime())
       let variableNamingConvention = 'structured'
       let numberOfContinuousStates = vi.numStateVars
