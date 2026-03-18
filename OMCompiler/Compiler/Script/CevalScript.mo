@@ -1046,7 +1046,7 @@ algorithm
     case ("remove",{Values.STRING(str)})
       then Values.BOOL(System.removeDirectory(str));
 
-    case ("getVersion",{Values.CODE(Absyn.C_TYPENAME(Absyn.IDENT("OpenModelica")))})
+    case ("getVersion",{Values.CODE(Absyn.C_TYPENAME(Absyn.IDENT("Modelica")))})
       then Values.STRING(Settings.getVersionNr());
 
     case ("getVersion",{Values.CODE(Absyn.C_TYPENAME(path))})

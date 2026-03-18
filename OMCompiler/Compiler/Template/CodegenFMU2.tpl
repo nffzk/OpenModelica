@@ -117,7 +117,7 @@ case SIMCODE(modelInfo = MODELINFO(varInfo = vi as VARINFO(__), vars = SIMVARS(s
   let version = modelInfo.version
   let copyright = modelInfo.copyright
   let license = modelInfo.license
-  let generationTool= 'Modelica Compiler <%getVersionNr()%>'
+  let generationTool= 'Modelica Compiler'
   let generationDateAndTime = xsdateTime(getCurrentDateTime())
   let variableNamingConvention = 'structured'
   let numberOfEventIndicators = getNumberOfEventIndicators(simCode)

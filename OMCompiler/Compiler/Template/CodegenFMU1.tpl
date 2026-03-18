@@ -80,7 +80,7 @@ case SIMCODE(modelInfo = MODELINFO(varInfo = vi as VARINFO(__), vars = SIMVARS(s
   let modelName = dotPath(modelInfo.name)
   let modelIdentifier = modelNamePrefix(simCode)
   let description = modelInfo.description
-  let generationTool= 'Modelica Compiler <%getVersionNr()%>'
+  let generationTool= 'Modelica Compiler'
   let generationDateAndTime = xsdateTime(getCurrentDateTime())
   let variableNamingConvention = 'structured'
   let numberOfContinuousStates = if intEq(vi.numStateVars,1) then statesnumwithDummy(listStates) else vi.numStateVars

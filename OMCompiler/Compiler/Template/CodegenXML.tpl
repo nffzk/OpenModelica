@@ -75,7 +75,7 @@ template vendorAnnotationsXml(SimCode simCode)
 ::=
  match simCode
  case SIMCODE(modelInfo = MODELINFO(varInfo = VARINFO(__))) then
-  let generationTool= 'Modelica Compiler <%getVersionNr()%>'
+  let generationTool= 'Modelica Compiler'
   <<
   <VendorAnnotations>
     <Tool name="<%generationTool%>"> </Tool>

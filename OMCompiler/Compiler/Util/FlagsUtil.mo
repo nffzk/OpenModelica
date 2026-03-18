@@ -1459,7 +1459,7 @@ public function printUsage
   output String usage;
 algorithm
   Print.clearBuf();
-  Print.printBuf("OpenModelica Compiler "); Print.printBuf(Settings.getVersionNr()); Print.printBuf("\n");
+  Print.printBuf("Modelica Compiler "); Print.printBuf(Settings.getVersionNr()); Print.printBuf("\n");
   Print.printBuf(System.gettext("Copyright © 2019 Open Source Modelica Consortium (OSMC)\n"));
   Print.printBuf(System.gettext("Distributed under OMSC-PL and GPL, see www.openmodelica.org\n\n"));
   //Print.printBuf("Please check the System Guide for full information about flags.\n");

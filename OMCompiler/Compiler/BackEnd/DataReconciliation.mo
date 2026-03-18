@@ -3414,7 +3414,7 @@ algorithm
     data := data + " <tr> \n <th align=right> Model name: </th>\n";
     data := data + "<td>" + shared.info.fileNamePrefix + "</td>\n</tr>\n";
     data := data + "<tr> \n <th align=right> Generated: </th>\n";
-    data := data + "<td>" + System.getCurrentTimeStr() + "<b> by OpenModelica " + Settings.getVersionNr() + "</b>" + "</td>\n</tr>\n <table>\n";
+    data := data + "<td>" + System.getCurrentTimeStr() + "<b> by Modelica " + Settings.getVersionNr() + "</b>" + "</td>\n</tr>\n <table>\n";
     data := data + "<h2> Analysis: </h2>\n<table>";
     if boundaryCondition then
       data := data + "<tr>\n <th align=right> Number of boundary conditions: </th> \n <td>" + auxilliaryConditions + "</td>\n</tr>\n";
