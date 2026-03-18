@@ -15,7 +15,7 @@ if(NOT MSVC)
   omc_add_subdirectory(ModelicaExternalC)
 endif()
 
-# omc_add_subdirectory(opc)
+omc_add_subdirectory(opc)
 
 # ParModelica
 # Disable for MSVC. There are some issues with Boost which need to be fixed.
