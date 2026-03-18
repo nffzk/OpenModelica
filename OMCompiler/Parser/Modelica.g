@@ -827,7 +827,7 @@ modification returns [void* ast]
 @init { OM_PUSHZ2(e, cm); eq = 0; } :
   ( cm=class_modification ( eq=EQUALS e=modification_expression )?
   | eq=EQUALS e=modification_expression
-  | eq=ASSIGN e=modification_expression {c_add_source_message(NULL,2, ErrorType_syntax, ErrorLevel_warning, ":= åœ¨ä¿®é¥°ç¬¦ä¸­å·²è¢«å¼ƒç”¨",
+  | eq=ASSIGN e=modification_expression {c_add_source_message(NULL,2, ErrorType_syntax, ErrorLevel_warning, ":= ÔÚÐÞÊÎ·ûÖÐÒÑ±»ÆúÓÃ",
               NULL, 0, $start->line, $start->charPosition+1, LT(1)->line, LT(1)->charPosition+1,
               ModelicaParser_readonly, ModelicaParser_filename_C_testsuiteFriendly);}
   )
