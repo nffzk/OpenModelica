@@ -39,6 +39,10 @@ target_link_libraries(omopcua_shared
     pthread
 )
 
+if(WIN32)
+  target_link_libraries(omopcua_shared PRIVATE ws2_32)
+endif()
+
 target_link_libraries(omopcua_static
   PRIVATE
     omc::3rd::opcua

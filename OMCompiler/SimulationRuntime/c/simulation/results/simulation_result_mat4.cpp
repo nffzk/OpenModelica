@@ -760,7 +760,7 @@ void mat4_emit4(simulation_result *self, DATA *data, threadData_t *threadData)
   fwrite(matData->data_2, sizeofMatVer4Type(matData->type), matData->nData2, matData->pFile);
   matData->nEmits++;
 
-  if (matData->sync > 0 && matData->nEmits > matData->sync)
+  if (matData->sync > 0 && matData->nEmits >= matData->sync)
   {
     updateHeader_matVer4(matData->pFile, matData->data2HdrPos, "data_2", matData->nData2, matData->nEmits, matData->type);
     matData->nEmits = 0;
